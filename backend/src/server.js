@@ -10,5 +10,5 @@ connectDB()
     })
     .catch((err)=>{
         console.error("Erreur mongoDB :", err.message);
-        process.exit(1);
+        process.exit(1)
     })
