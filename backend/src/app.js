@@ -3,6 +3,8 @@ import cors from 'cors';
 import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import secteurRoutes from "./routes/secteurRoutes.js";
+import siteRoutes from "./routes/siteRoutes.js";
+
 
 
 const app = express();
@@ -16,6 +18,7 @@ app.get("/api/health", (req, res)=> {
 
 app.use("/api/auth", authRoutes);
 app.use("/api/secteurs", secteurRoutes);
+app.use("/api/sites", siteRoutes);
 
 
 app.use(errorHandler);
