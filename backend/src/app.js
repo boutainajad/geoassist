@@ -1,25 +1,30 @@
 import express from "express";
-import cors from 'cors';
+import cors from "cors";
 import errorHandler from "./middlewares/errorHandler.js";
 import authRoutes from "./routes/authRoutes.js";
 import secteurRoutes from "./routes/secteurRoutes.js";
 import siteRoutes from "./routes/siteRoutes.js";
-
-
+import interventionRoutes from "./routes/interventionRoutes.js";
 
 const app = express();
 
-app.use(cors({origin: process.env.CLIENT_URL}));
+app.use(cors({ origin: process.env.CLIENT_URL }));
 app.use(express.json());
 
-app.get("/api/health", (req, res)=> {
-    res.json({status : "ok"});
+app.get("/api/health", (req, res) => {
+  res.json({ status: "ok" });
 });
 
 app.use("/api/auth", authRoutes);
 app.use("/api/secteurs", secteurRoutes);
 app.use("/api/sites", siteRoutes);
+app.use("/api/interventions", interventionRoutes);
 
+
+app.use((req, res) => {
+  res.status(404).json({ message: "Route introuvable" });
+});
 
 app.use(errorHandler);
+
 export default app;

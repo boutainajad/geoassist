@@ -1,0 +1,26 @@
+import * as interventionService from "../services/interventionService.js";
+
+export async function create(req, res, next) {
+  try {
+    const intervention = await interventionService.create(req.user._id, req.body);
+    res.status(201).json(intervention);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function list(req, res, next) {
+  try {
+    res.json(await interventionService.list(req.user, req.query));
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function getById(req, res, next) {
+  try {
+    res.json(await interventionService.getById(req.params.id, req.user));
+  } catch (err) {
+    next(err);
+  }
+} 
