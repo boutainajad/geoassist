@@ -1,0 +1,9 @@
+import * as proximiteService from "../services/proximiteService.js";
+
+export async function proches(req, res, next) {
+  try {
+    res.json(await proximiteService.rechercher(req.user, req.query.rayon));
+  } catch (err) {
+    next(err);
+  }
+}

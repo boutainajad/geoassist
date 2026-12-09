@@ -8,6 +8,7 @@ router.use(authenticate);
 
 router.get("/", controller.list);
 router.post("/", authorize("client"), controller.create);
+router.get("/proches", authorize("technicien"), controller.proches);
 router.get("/:id", controller.getById);
 
 export default router;
