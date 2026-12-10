@@ -43,3 +43,32 @@ export async function prendreEnCharge(id, technicien, rayonBrut) {
   if (!resultat) throw createError(409, "Intervention deja prise en charge");
   return resultat;
 }
+
+export async function changerStatut(id, technicien, cible) {
+  if (cible !== STATUTS.EN_COURS && cible !== STATUTS.TERMINEE) {
+    throw createError(400, "Statut cible invalide");
+  }
+
+  const intervention = await Intervention.findById(id);
+  if (!intervention) throw createError(404, "Intervention introuvable");
+
+  const estAffecte =
+    intervention.technicien && String(intervention.technicien) === String(technicien._id);
+  if (!estAffecte) throw createError(403, "Acces refuse");
+
+  verifierTransition(intervention.statut, cible);
+
+  const set = { statut: cible };
+  if (cible === STATUTS.TERMINEE) {
+    set.closedAt = new Date();
+    set.missionActive = false; 
+  }
+
+  const resultat = await Intervention.findOneAndUpdate(
+    { _id: id, statut: intervention.statut },
+    { $set: set, $push: { historique: creerEntree(cible, technicien._id) } },
+    { new: true }
+  );
+  if (!resultat) throw createError(409, "Transition de statut invalide");
+  return resultat;
+}

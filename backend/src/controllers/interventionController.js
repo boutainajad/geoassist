@@ -35,3 +35,11 @@ export async function priseEnCharge(req, res, next) {
     next(err);
   }
 }
+
+export async function changerStatut(req, res, next) {
+  try {
+    res.json(await missionService.changerStatut(req.params.id, req.user, req.body.statut));
+  } catch (err) {
+    next(err);
+  }
+}
