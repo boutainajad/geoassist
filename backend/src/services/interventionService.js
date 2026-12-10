@@ -61,3 +61,22 @@ export async function getById(id, user) {
 
   return intervention;
 }
+
+export async function ajouterNote(id, user, texte) {
+  const intervention = await Intervention.findById(id);
+  if (!intervention) throw createError(404, "Intervention introuvable");
+  if (!estParticipant(intervention, user._id)) throw createError(403, "Accès refusé");
+
+  if (typeof texte !== "string" || texte.trim().length < 1 || texte.trim().length > 1000) {
+    throw createError(400, "La note doit contenir entre 1 et 1000 caractères");
+  }
+
+  const resultat = await Intervention.findOneAndUpdate(
+    { _id: id, statut: { $ne: STATUTS.TERMINEE } },
+    { $push: { notes: { texte: texte.trim(), auteur: user._id } } },
+    { new: true }
+  );
+  if (!resultat) throw createError(409, "Intervention clôturée");
+
+  return resultat.notes[resultat.notes.length - 1];
+}

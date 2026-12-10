@@ -12,5 +12,6 @@ router.get("/proches", authorize("technicien"), controller.proches);
 router.get("/:id", controller.getById);
 router.patch("/:id/prise-en-charge", authorize("technicien"), controller.priseEnCharge);
 router.patch("/:id/statut", authorize("technicien"), controller.changerStatut);
+router.post("/:id/notes", controller.ajouterNote);
 
 export default router;

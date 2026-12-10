@@ -43,3 +43,12 @@ export async function changerStatut(req, res, next) {
     next(err);
   }
 }
+
+export async function ajouterNote(req, res, next) {
+  try {
+    const note = await interventionService.ajouterNote(req.params.id, req.user, req.body.texte);
+    res.status(201).json(note);
+  } catch (err) {
+    next(err);
+  }
+}
