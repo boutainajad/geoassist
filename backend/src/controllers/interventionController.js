@@ -1,4 +1,6 @@
 import * as interventionService from "../services/interventionService.js";
+import * as missionService from "../services/missionService.js";
+
 
 export async function create(req, res, next) {
   try {
@@ -24,3 +26,12 @@ export async function getById(req, res, next) {
     next(err);
   }
 } 
+
+export async function priseEnCharge(req, res, next) {
+  try {
+    const result = await missionService.prendreEnCharge(req.params.id, req.user, req.body.rayon);
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+}
