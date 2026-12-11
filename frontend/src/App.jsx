@@ -7,6 +7,8 @@ import InterventionDetail from "./pages/InterventionDetail.jsx";
 import Sites from "./pages/client/Sites.jsx";
 import Signaler from "./pages/client/Signaler.jsx";
 import Interventions from "./pages/client/Interventions.jsx";
+import Position from "./pages/technicien/Position.jsx";
+
 
 const liensClient = [
   { to: "/client/sites", label: "Mes sites" },
@@ -47,6 +49,7 @@ export default function App() {
       >
         <Route index element={<p>Espace technicien (J4)</p>} />
       </Route>
+      <Route index element={<Position />} />
     </Routes>
   );
 }

@@ -19,5 +19,6 @@ export function me(req, res){
         role : u.role,
         disponibilite : u.disponibilite,
         localisation : u.localisation,
+        positionUpdatedAt: u.positionUpdatedAt,
     });
 }
