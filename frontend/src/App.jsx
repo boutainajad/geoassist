@@ -7,16 +7,23 @@ import InterventionDetail from "./pages/InterventionDetail.jsx";
 import Sites from "./pages/client/Sites.jsx";
 import Signaler from "./pages/client/Signaler.jsx";
 import Interventions from "./pages/client/Interventions.jsx";
+import Statistiques from "./pages/client/Statistiques.jsx";
 import Position from "./pages/technicien/Position.jsx";
-
+import Recherche from "./pages/technicien/Recherche.jsx";
+import Missions from "./pages/technicien/Missions.jsx";
 
 const liensClient = [
   { to: "/client/sites", label: "Mes sites" },
   { to: "/client/signaler", label: "Signaler une panne" },
   { to: "/client/interventions", label: "Mes interventions" },
+  { to: "/client/statistiques", label: "Tableau de bord" },
 ];
 
-const liensTechnicien = [{ to: "/technicien", label: "Accueil" }];
+const liensTechnicien = [
+  { to: "/technicien", label: "Position" },
+  { to: "/technicien/recherche", label: "Recherche" },
+  { to: "/technicien/missions", label: "Mes missions" },
+];
 
 export default function App() {
   return (
@@ -37,6 +44,7 @@ export default function App() {
         <Route path="signaler" element={<Signaler />} />
         <Route path="interventions" element={<Interventions />} />
         <Route path="interventions/:id" element={<InterventionDetail />} />
+        <Route path="statistiques" element={<Statistiques />} />
       </Route>
 
       <Route
@@ -47,9 +55,11 @@ export default function App() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<p>Espace technicien (J4)</p>} />
+        <Route index element={<Position />} />
+        <Route path="recherche" element={<Recherche />} />
+        <Route path="missions" element={<Missions />} />
+        <Route path="missions/:id" element={<InterventionDetail />} />
       </Route>
-      <Route index element={<Position />} />
     </Routes>
   );
 }
