@@ -29,6 +29,7 @@ export async function chercherProches(technicien, rayon, filtreSupplementaire, l
     {
       $project: {
         titre: 1,
+        localisation: 1,
         nomSite: { $arrayElemAt: ["$siteInfo.nom", 0] },
         secteur: { $arrayElemAt: ["$secteurInfo.libelle", 0] },
         distanceKm: { $round: ["$distanceKm", 2] },

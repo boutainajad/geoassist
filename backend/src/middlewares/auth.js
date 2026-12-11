@@ -9,7 +9,7 @@ export async function authenticate(req, res, next) {
             throw createError(401, "Connexion requise");
         }
 
-        const token = header.splite(" ")[1];
+        const token = header.split(" ")[1];
         let payload;
         try{
             payload = jwt.verify(token, process.env.JWT_SECRET);
@@ -17,7 +17,7 @@ export async function authenticate(req, res, next) {
         }catch(e){
             throw createError(401, "Session invalide ou expire ")
         }
-        const user = await user.findById(payload.id);
+        const user = await User.findById(payload.id);
         if (!user) throw createError(401, "utilisateur introuvable");
 
         req.user = user;

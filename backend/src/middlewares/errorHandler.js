@@ -2,10 +2,10 @@ export default function errorHandler(err, req, res, next){
     let status = err.status || 500;
     let message = err.message || "erreur srveur";
 
-    if (err.name === "validationError") {
+    if (err.name === "ValidationError") {
         status = 400;
     }
-    if(err.name === "CasError"){
+    if(err.name === "CastError"){
         status = 400;
         message = "Identifiant invalide";
     }
@@ -16,5 +16,5 @@ export default function errorHandler(err, req, res, next){
     if(status === 500){
         console.error(err);
     }
-    res.status(status).jeson({message});
+    res.status(status).json({message});
 }
