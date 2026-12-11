@@ -9,23 +9,32 @@ export default function Statistiques() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
     if (from && to && from > to) {
       setError("La date de début doit précéder la date de fin");
+      setLoading(false);
+      setLignes([]);
       return;
     }
 
     setLoading(true);
+    setError("");
     const params = new URLSearchParams();
     if (from) params.append("from", from);
     if (to) params.append("to", to);
 
-    api("/statistiques/secteurs?" + params.toString())
+    api("/statistiques/secteurs?" + params.toString(), { signal: controller.signal })
       .then((data) => {
         setLignes(data);
         setError("");
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (err.name !== "AbortError") setError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [from, to]);
 
   return (
@@ -47,7 +56,7 @@ export default function Statistiques() {
       {loading && <p>Chargement...</p>}
       {!loading && !error && lignes.length === 0 && <p>Aucune intervention sur cette période.</p>}
 
-      {!loading && lignes.length > 0 && (
+      {!loading && !error && lignes.length > 0 && (
         <table style={{ marginTop: "16px" }}>
           <thead>
             <tr>

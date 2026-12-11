@@ -6,18 +6,37 @@ const AuthContext = createContext();
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [tentative, setTentative] = useState(0);
 
   useEffect(() => {
+    function sessionExpiree() {
+      setUser(null);
+      setError("");
+    }
+    window.addEventListener("auth:expired", sessionExpiree);
+    return () => window.removeEventListener("auth:expired", sessionExpiree);
+  }, []);
+
+  useEffect(() => {
+    let actif = true;
     const token = localStorage.getItem("token");
     if (!token) {
       setLoading(false);
       return;
     }
     api("/auth/me")
-      .then((profil) => setUser(profil))
-      .catch(() => localStorage.removeItem("token"))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((profil) => {
+        if (actif) setUser(profil);
+      })
+      .catch((err) => {
+        if (actif && err.status !== 401) setError(err.message);
+      })
+      .finally(() => {
+        if (actif) setLoading(false);
+      });
+    return () => { actif = false; };
+  }, [tentative]);
 
   async function login(email, password) {
     const data = await api("/auth/login", {
@@ -32,6 +51,21 @@ export function AuthProvider({ children }) {
   function logout() {
     localStorage.removeItem("token");
     setUser(null);
+    setError("");
+  }
+
+  if (error) {
+    return (
+      <div className="container">
+        <p className="error" role="alert">{error}</p>
+        <button onClick={() => {
+          setError("");
+          setLoading(true);
+          setTentative((valeur) => valeur + 1);
+        }}>Réessayer la connexion</button>{" "}
+        <button onClick={logout}>Se déconnecter</button>
+      </div>
+    );
   }
 
   return (

@@ -14,7 +14,8 @@ export default function Position() {
     try {
       const me = await api("/auth/me");
       setProfil(me);
-      if (me.localisation) setPosition(me.localisation.coordinates);
+      setPosition(me.localisation?.coordinates || null);
+      setError("");
     } catch (err) {
       setError(err.message);
     }

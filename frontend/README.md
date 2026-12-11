@@ -30,7 +30,6 @@ Prérequis : Node 18+, MongoDB local.
 cd backend
 npm install
 cp .env.example .env
-npm run seed
 npm run dev
 # Front
 cd ../frontend
@@ -39,6 +38,47 @@ cp .env.example .env
 npm run dev
 ```
 Variables back (`.env.example`) : `PORT`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CLIENT_URL`. Variable front : `VITE_API_URL`.
+
+`npm run seed` est facultatif : il efface les données existantes avant de créer les comptes et les exemples. Ne pas le lancer pour reconnecter une base déjà remplie.
+
+## Connexion du frontend au backend
+
+1. Démarrer MongoDB, puis lancer `npm run dev` dans `backend`.
+2. Dans `frontend/.env`, utiliser `VITE_API_URL=/api`.
+3. Lancer `npm run dev` dans `frontend`. Après un changement du fichier `.env` ou de la configuration Vite, redémarrer ce serveur.
+4. Ouvrir l'adresse affichée par Vite et se connecter avec un compte existant.
+
+En développement, Vite transmet `/api` à `http://localhost:5000`. Le navigateur utilise ainsi la même origine pour la page et ses requêtes, même si Vite choisit un autre port. Si le backend utilise un autre port, modifier la cible `server.proxy` dans `vite.config.js`.
+
+Pour un backend hébergé séparément, renseigner son adresse complète, par exemple `VITE_API_URL=https://ton-backend.example/api`, puis reconstruire le frontend. Dans ce cas, `CLIENT_URL` du backend doit correspondre à l'origine exacte du frontend. En production avec `VITE_API_URL=/api`, l'hébergement doit transmettre `/api` au backend : le proxy de développement Vite ne fait pas partie des fichiers compilés.
+
+Les listes renvoyées par cette API sont directement des tableaux JSON. `api("/sites")` retourne donc le tableau, sans `.data`. Les documents utilisent `_id`, et le profil `/auth/me` utilise `id`.
+
+| Page | Requête de lecture |
+|---|---|
+| Connexion / restauration de session | `POST /api/auth/login`, `GET /api/auth/me` |
+| Mes sites | `GET /api/sites`, `GET /api/secteurs?actif=true` |
+| Signaler une panne | `GET /api/sites` |
+| Mes interventions | `GET /api/interventions?statut=...&secteur=...`, `GET /api/secteurs` |
+| Détail, historique et notes | `GET /api/interventions/:id` |
+| Tableau de bord | `GET /api/statistiques/secteurs?from=...&to=...` |
+| Position et disponibilité | `GET /api/auth/me` |
+| Recherche | `GET /api/auth/me`, `GET /api/interventions/proches?rayon=...` |
+| Mes missions | `GET /api/interventions` (filtré par le backend pour le technicien connecté) |
+
+Chaque requête authentifiée envoie `Authorization: Bearer <token>`. Une réponse `401` ferme la session ; une réponse `403` affiche le refus sans supprimer le jeton. Une panne réseau au chargement du profil conserve le jeton et propose de réessayer.
+
+Une liste vide peut être normale : les sites et les interventions sont limités au client connecté, et les missions au technicien affecté. La recherche nécessite un technicien disponible, une position enregistrée et aucune mission active.
+
+Vérifications, depuis `frontend` :
+
+```bash
+npm test
+npm run build
+npm run lint
+```
+
+Les tests de la fonction API simulent les réponses HTTP et ne modifient pas MongoDB. Pour vérifier les vraies données, parcourir les pages avec un compte client puis un compte technicien et vérifier les filtres, les détails et la reconnexion après actualisation.
 
 ## Comptes de test (mot de passe `Password123`)
 client1@geoassist.ma, client2@geoassist.ma, tech1@geoassist.ma, tech2@geoassist.ma

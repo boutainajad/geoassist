@@ -10,26 +10,34 @@ export default function Interventions() {
   const [secteur, setSecteur] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [erreurSecteurs, setErreurSecteurs] = useState("");
 
   useEffect(() => {
     api("/secteurs")
       .then((liste) => setSecteurs(liste))
-      .catch((err) => setError(err.message));
+      .catch((err) => setErreurSecteurs(err.message));
   }, []);
 
   useEffect(() => {
+    const controller = new AbortController();
     setLoading(true);
+    setError("");
     const params = new URLSearchParams();
     if (statut) params.append("statut", statut);
     if (secteur) params.append("secteur", secteur);
 
-    api("/interventions?" + params.toString())
+    api("/interventions?" + params.toString(), { signal: controller.signal })
       .then((liste) => {
         setInterventions(liste);
         setError("");
       })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (err.name !== "AbortError") setError(err.message);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
   }, [statut, secteur]);
 
   return (
@@ -62,8 +70,9 @@ export default function Interventions() {
       </div>
 
       {error && <p className="error">{error}</p>}
+      {erreurSecteurs && <p className="error">{erreurSecteurs}</p>}
       {loading && <p>Chargement...</p>}
-      {!loading && interventions.length === 0 && <p>Aucune intervention.</p>}
+      {!loading && !error && interventions.length === 0 && <p>Aucune intervention.</p>}
 
       {!loading && interventions.length > 0 && (
         <table style={{ marginTop: "16px" }}>
@@ -81,8 +90,8 @@ export default function Interventions() {
             {interventions.map((i) => (
               <tr key={i._id}>
                 <td>{i.titre}</td>
-                <td>{i.site.nom}</td>
-                <td>{i.secteur.code}</td>
+                <td>{i.site?.nom || "Site indisponible"}</td>
+                <td>{i.secteur?.code || "Secteur indisponible"}</td>
                 <td>{LIBELLES_STATUT[i.statut]}</td>
                 <td>{formaterDate(i.createdAt)}</td>
                 <td><Link to={"/client/interventions/" + i._id}>Détail</Link></td>

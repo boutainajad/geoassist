@@ -39,15 +39,15 @@ export default function Signaler() {
     <div className="card">
       <h2>Signaler une panne</h2>
 
-      {sites.length === 0 && <p>Crée d'abord un site dans « Mes sites ».</p>}
+      {!error && sites.length === 0 && <p>Crée d'abord un site dans « Mes sites ».</p>}
 
       <form onSubmit={signaler}>
         <label>Site</label>
         <select value={site} onChange={(e) => setSite(e.target.value)} required>
           <option value="">-- Choisir un site --</option>
           {sites.map((s) => (
-            <option key={s._id} value={s._id} disabled={!s.secteur.actif}>
-              {s.nom} ({s.secteur.code}){!s.secteur.actif ? " - secteur inactif" : ""}
+            <option key={s._id} value={s._id} disabled={!s.secteur?.actif}>
+              {s.nom} ({s.secteur?.code || "secteur indisponible"}){!s.secteur?.actif ? " - secteur inactif ou indisponible" : ""}
             </option>
           ))}
         </select>
@@ -60,7 +60,7 @@ export default function Signaler() {
 
         {error && <p className="error">{error}</p>}
 
-        <button type="submit">Envoyer le signalement</button>
+        <button type="submit" disabled={!sites.some((s) => s.secteur?.actif)}>Envoyer le signalement</button>
       </form>
     </div>
   );

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../api.js";
 import MapView from "../components/MapView.jsx";
@@ -13,19 +13,27 @@ export default function InterventionDetail() {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
-  async function charger() {
+  const charger = useCallback(async (signal) => {
+    setLoading(true);
+    setError("");
     try {
-      const data = await api("/interventions/" + id);
+      const data = await api("/interventions/" + id, { signal });
       setIntervention(data);
     } catch (err) {
-      setError(err.message);
+      if (err.name !== "AbortError") {
+        setIntervention(null);
+        setError(err.message);
+      }
+    } finally {
+      if (!signal?.aborted) setLoading(false);
     }
-    setLoading(false);
-  }
+  }, [id]);
 
   useEffect(() => {
-    charger();
-  }, [id]);
+    const controller = new AbortController();
+    charger(controller.signal);
+    return () => controller.abort();
+  }, [charger]);
 
   async function ajouterNote(e) {
     e.preventDefault();
@@ -56,23 +64,23 @@ export default function InterventionDetail() {
       <div className="card">
         <p>{intervention.description}</p>
         <p><strong>Statut :</strong> {LIBELLES_STATUT[intervention.statut]}</p>
-        <p><strong>Site :</strong> {intervention.site.nom} - {intervention.site.adresse}</p>
-        <p><strong>Secteur :</strong> {intervention.secteur.code} ({intervention.secteur.libelle})</p>
+        <p><strong>Site :</strong> {intervention.site?.nom || "Site indisponible"} - {intervention.site?.adresse || "Adresse indisponible"}</p>
+        <p><strong>Secteur :</strong> {intervention.secteur?.code || "Secteur indisponible"} ({intervention.secteur?.libelle || "-"})</p>
         <p><strong>Technicien :</strong> {intervention.technicien ? intervention.technicien.nom : "Pas encore affectée"}</p>
         <p><strong>Créée le :</strong> {formaterDate(intervention.createdAt)}</p>
         {intervention.closedAt && <p><strong>Clôturée le :</strong> {formaterDate(intervention.closedAt)}</p>}
       </div>
 
       <MapView
-        markers={[{ position: intervention.localisation.coordinates, label: intervention.site.nom }]}
+        markers={[{ position: intervention.localisation?.coordinates, label: intervention.site?.nom || intervention.titre }]}
       />
 
       <div className="card" style={{ marginTop: "16px" }}>
         <h3>Historique</h3>
         <ul>
-          {intervention.historique.map((h, index) => (
+          {(intervention.historique || []).map((h, index) => (
             <li key={index}>
-              {formaterDate(h.date)} : <strong>{LIBELLES_STATUT[h.statut]}</strong> par {h.acteur.nom}
+              {formaterDate(h.date)} : <strong>{LIBELLES_STATUT[h.statut]}</strong> par {h.acteur?.nom || "Utilisateur indisponible"}
             </li>
           ))}
         </ul>
@@ -80,11 +88,11 @@ export default function InterventionDetail() {
 
       <div className="card">
         <h3>Notes</h3>
-        {intervention.notes.length === 0 && <p>Aucune note.</p>}
+        {!intervention.notes?.length && <p>Aucune note.</p>}
         <ul>
-          {intervention.notes.map((n, index) => (
+          {(intervention.notes || []).map((n, index) => (
             <li key={index}>
-              {formaterDate(n.date)} - {n.auteur.nom} : {n.texte}
+              {formaterDate(n.date)} - {n.auteur?.nom || "Utilisateur indisponible"} : {n.texte}
             </li>
           ))}
         </ul>

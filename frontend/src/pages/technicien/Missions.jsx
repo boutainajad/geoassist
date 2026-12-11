@@ -13,6 +13,7 @@ export default function Missions() {
     try {
       const data = await api("/interventions");
       setMissions(data);
+      setError("");
     } catch (err) {
       setError(err.message);
     }
@@ -32,10 +33,10 @@ export default function Missions() {
         body: { statut: statut },
       });
       setMessage(statut === "en_cours" ? "Mission démarrée" : "Mission terminée");
+      await charger();
     } catch (err) {
       setError(err.message);
     }
-    charger();
   }
 
   if (loading) return <p>Chargement...</p>;
@@ -46,7 +47,7 @@ export default function Missions() {
 
       {error && <p className="error">{error}</p>}
       {message && <p className="success">{message}</p>}
-      {missions.length === 0 && <p>Aucune mission pour le moment.</p>}
+      {!error && missions.length === 0 && <p>Aucune mission pour le moment.</p>}
 
       {missions.length > 0 && (
         <table>
@@ -64,8 +65,8 @@ export default function Missions() {
             {missions.map((m) => (
               <tr key={m._id}>
                 <td>{m.titre}</td>
-                <td>{m.site.nom}</td>
-                <td>{m.secteur.code}</td>
+                <td>{m.site?.nom || "Site indisponible"}</td>
+                <td>{m.secteur?.code || "Secteur indisponible"}</td>
                 <td>{LIBELLES_STATUT[m.statut]}</td>
                 <td>{formaterDate(m.createdAt)}</td>
                 <td>
