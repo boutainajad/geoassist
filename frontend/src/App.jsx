@@ -3,9 +3,10 @@ import ProtectedRoute from "./components/ProtectedRoute.jsx";
 import Layout from "./components/Layout.jsx";
 import Login from "./pages/Login.jsx";
 import Accueil from "./pages/Accueil.jsx";
+import InterventionDetail from "./pages/InterventionDetail.jsx";
 import Sites from "./pages/client/Sites.jsx";
 import Signaler from "./pages/client/Signaler.jsx";
-
+import Interventions from "./pages/client/Interventions.jsx";
 
 const liensClient = [
   { to: "/client/sites", label: "Mes sites" },
@@ -30,7 +31,10 @@ export default function App() {
         }
       >
         <Route index element={<Navigate to="sites" replace />} />
-        <Route path="sites" element={<p>Sites (étape 20)</p>} />
+        <Route path="sites" element={<Sites />} />
+        <Route path="signaler" element={<Signaler />} />
+        <Route path="interventions" element={<Interventions />} />
+        <Route path="interventions/:id" element={<InterventionDetail />} />
       </Route>
 
       <Route
@@ -43,8 +47,6 @@ export default function App() {
       >
         <Route index element={<p>Espace technicien (J4)</p>} />
       </Route>
-      <Route path="sites" element={<Sites />} />
-      <Route path="signaler" element={<Signaler />} />
     </Routes>
   );
 }
