@@ -4,6 +4,8 @@ import Layout from "./components/Layout.jsx";
 import Login from "./pages/Login.jsx";
 import Accueil from "./pages/Accueil.jsx";
 import Sites from "./pages/client/Sites.jsx";
+import Signaler from "./pages/client/Signaler.jsx";
+
 
 const liensClient = [
   { to: "/client/sites", label: "Mes sites" },
@@ -42,6 +44,7 @@ export default function App() {
         <Route index element={<p>Espace technicien (J4)</p>} />
       </Route>
       <Route path="sites" element={<Sites />} />
+      <Route path="signaler" element={<Signaler />} />
     </Routes>
   );
 }
