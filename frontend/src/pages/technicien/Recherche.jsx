@@ -65,7 +65,7 @@ export default function Recherche() {
   }
   if (resultats) {
     resultats.forEach((r) => {
-      markers.push({ position: r.localisation.coordinates, label: r.titre + " - " + r.distanceKm + " km" });
+      markers.push({ position: r.localisation?.coordinates, label: r.titre + " - " + r.distanceKm + " km" });
     });
   }
 

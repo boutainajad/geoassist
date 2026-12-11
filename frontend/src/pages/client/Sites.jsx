@@ -19,11 +19,18 @@ export default function Sites() {
   const [editAdresse, setEditAdresse] = useState("");
 
   async function charger() {
+    setError("");
     try {
-      const listeSites = await api("/sites");
-      const listeSecteurs = await api("/secteurs?actif=true");
-      setSites(listeSites);
-      setSecteurs(listeSecteurs);
+      const [resultatSites, resultatSecteurs] = await Promise.allSettled([
+        api("/sites"),
+        api("/secteurs?actif=true"),
+      ]);
+      if (resultatSites.status === "fulfilled") setSites(resultatSites.value);
+      if (resultatSecteurs.status === "fulfilled") setSecteurs(resultatSecteurs.value);
+      const erreurs = [resultatSites, resultatSecteurs]
+        .filter((resultat) => resultat.status === "rejected")
+        .map((resultat) => resultat.reason.message);
+      setError(erreurs.join(" "));
     } catch (err) {
       setError(err.message);
     }
@@ -96,7 +103,7 @@ export default function Sites() {
       {error && <p className="error">{error}</p>}
       {message && <p className="success">{message}</p>}
 
-      {sites.length === 0 && <p>Aucun site pour le moment.</p>}
+      {!error && sites.length === 0 && <p>Aucun site pour le moment.</p>}
 
       <table>
         <thead>
@@ -115,8 +122,8 @@ export default function Sites() {
                 <>
                   <td><input value={editNom} onChange={(e) => setEditNom(e.target.value)} /></td>
                   <td><input value={editAdresse} onChange={(e) => setEditAdresse(e.target.value)} /></td>
-                  <td>{site.secteur.code}</td>
-                  <td>{site.localisation.coordinates.join(", ")}</td>
+                  <td>{site.secteur?.code || "Secteur indisponible"}</td>
+                  <td>{site.localisation?.coordinates?.join(", ") || "Position indisponible"}</td>
                   <td>
                     <button onClick={enregistrerModification}>Enregistrer</button>
                     <button onClick={() => setEditId(null)}>Annuler</button>
@@ -126,8 +133,8 @@ export default function Sites() {
                 <>
                   <td>{site.nom}</td>
                   <td>{site.adresse}</td>
-                  <td>{site.secteur.code}</td>
-                  <td>{site.localisation.coordinates.join(", ")}</td>
+                  <td>{site.secteur?.code || "Secteur indisponible"}</td>
+                  <td>{site.localisation?.coordinates?.join(", ") || "Position indisponible"}</td>
                   <td><button onClick={() => commencerModification(site)}>Modifier</button></td>
                 </>
               )}
